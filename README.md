@@ -5,7 +5,7 @@
 
 用纯 MoonBit 写的 PDF 数字签名工具：**给 PDF 签名，并验证它有没有被改过。**
 
-> 当前版本 0.23.2，功能可用但还不适合直接用于有法律效力的正式签署。
+> 当前版本 0.24.0，功能可用但还不适合直接用于有法律效力的正式签署。
 
 ## 它解决什么问题
 
@@ -43,13 +43,31 @@
 | 互操作 | OpenSSL 与 pyHanko 双向验证（CI 每次都跑） |
 | 时间戳 | RFC 3161：请求、嵌入、校验证书链（B-T）；`verify --tsa-anchors` 可复查 |
 | 平台 | Linux / macOS / Windows（CI 三平台跑测试） |
-| 发布 | mooncakes.io：[Rz-coder8848/moonsign@0.23.2](https://mooncakes.io/docs/Rz-coder8848/moonsign@0.23.2) |
+| 发布 | mooncakes.io：[Rz-coder8848/moonsign@0.24.0](https://mooncakes.io/docs/Rz-coder8848/moonsign@0.24.0) |
+
+## 安装
+
+需要 MoonBit 工具链 **1.0 或更新**（`moonc` 版本不低于 `1.0.0-rc1`）。用 `moon version --all` 确认。
+
+**作为库使用**
+
+```sh
+moon add Rz-coder8848/moonsign@0.24.0
+```
+
+**作为命令行工具使用**
+
+```sh
+git clone https://github.com/Rz-coder8848/moonsign.git
+cd moonsign
+moon build --target native
+```
+
+构建产物在 `_build/native/debug/build/cmd/moonsign/` 下：Windows 是 `moonsign.exe`，Linux/macOS 是 `moonsign`。也可以不构建，直接用 `moon run cmd/moonsign -- --help` 运行。
 
 ## 快速开始
 
-作为依赖使用：`moon add Rz-coder8848/moonsign@0.23.2`。
-
-先准备一张空白 PDF 和一张测试证书（正式使用请换成你自己的证书）：
+已经安装好之后，先准备一张空白 PDF 和一张测试证书（正式使用请换成你自己的证书）：
 
 ```sh
 moon run cmd/mkpdf -- blank.pdf

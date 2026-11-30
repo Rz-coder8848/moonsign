@@ -11,7 +11,7 @@
 
 name = "Rz-coder8848/moonsign"
 
-version = "0.23.2"
+version = "0.24.0"
 
 readme = "README.md"
 

@@ -25,6 +25,14 @@ jobs:
         run: |
           moon info
           git diff --exit-code
+      - name: Toolchain is MoonBit 1.0 or newer
+        run: |
+          moon version --all
+          moon version --all | grep -Eq "moonc v[1-9][0-9]*\."
+      - name: Build
+        run: |
+          moon build --target wasm-gc
+          moon build --target native
 
   test:
     name: test (${{ matrix.os }} / ${{ matrix.target }})
