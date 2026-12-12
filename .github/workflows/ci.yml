@@ -88,6 +88,7 @@ jobs:
       - name: Sign, verify and inspect
         run: |
           moon run cmd/moonsign -- sign blank.pdf --out signed.pdf --key key.pem --cert cert.pem
+          python3 scripts/check_pades_bb.py signed.pdf
           moon run cmd/moonsign -- verify signed.pdf --cert cert.pem | tee verify.txt
           grep -q "signer:" verify.txt
           moon run cmd/moonsign -- info signed.pdf

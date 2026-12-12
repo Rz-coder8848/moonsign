@@ -1,5 +1,14 @@
 # 更新日志
 
+## 0.25.0（2026-12-12）
+
+- 修复 PAdES B-B 基线合规：
+  - catalog 增加 /Extensions /ESIC（/BaseVersion /1.7、/ExtensionLevel 1）；
+  - 首次签名把 PDF 头升级为 %PDF-1.7（追加外部旧 PDF 时保留原头，靠扩展声明）；
+  - 签名字典写 /M，CMS 写 signingTime；未显式给时间时用当前时间；
+- 新增 scripts/check_pades_bb.py 结构检查，CI 每次签名后运行；
+- 74 个测试；
+
 ## 0.24.0（2026-11-30）
 
 - 升级到 MoonBit 1.0 工具链（moonc v1.0.0-rc1），73 个测试全部通过；

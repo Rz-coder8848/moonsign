@@ -6,6 +6,7 @@ import {
   "Rz-coder8848/moonsign/pdf",
   "Rz-coder8848/moonsign/trust",
   "Rz-coder8848/moonsign/tsa",
+  "moonbitlang/core/env",
   "Rz-coder8848/moonsign/x509",
 }
 

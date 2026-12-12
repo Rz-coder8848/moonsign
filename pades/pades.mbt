@@ -78,6 +78,23 @@ fn signature_oid_for_ecdsa(hash : @crypto.Hash) -> String raise PadesError {
 }
 
 ///|
+
+///|
+fn effective_signing_time(value : Int64?) -> Int64 {
+  match value {
+    Some(unix) => unix
+    None => {
+      let raw = @env.now().reinterpret_as_int64()
+      if raw > 100000000000L {
+        raw / 1000L
+      } else {
+        raw
+      }
+    }
+  }
+}
+
+///|
 /// Sign a PDF with PAdES B-B (detached CMS, `ETSI.CAdES.detached`).
 pub fn sign_pdf(
   pdf_bytes : Bytes,
@@ -86,6 +103,7 @@ pub fn sign_pdf(
   extra_certs : Array[Bytes],
   options : SignOptions,
 ) -> Bytes raise PadesError {
+  let signing_time = effective_signing_time(options.signing_time)
   let prepared = @pdf.prepare(
     pdf_bytes,
     options.field_name,
@@ -93,7 +111,7 @@ pub fn sign_pdf(
     reason?=options.reason,
     location?=options.location,
     contact?=options.contact,
-    signing_time?=options.signing_time,
+    signing_time~,
     appearance?=options.appearance,
     pdf_password?=options.pdf_password,
     page_index?=options.page,
@@ -113,7 +131,7 @@ pub fn sign_pdf(
   let signed_attrs = @cms.build_signed_attrs(
     @oids.id_data,
     digest,
-    options.signing_time,
+    Some(signing_time),
     certificate,
     effective_hash,
   )
@@ -325,6 +343,7 @@ pub fn sign_pdf_with_timestamp(
   options : SignOptions,
   transport : (Bytes) -> Result[Bytes, String],
 ) -> Bytes raise PadesError {
+  let signing_time = effective_signing_time(options.signing_time)
   let prepared = @pdf.prepare(
     pdf_bytes,
     options.field_name,
@@ -332,7 +351,7 @@ pub fn sign_pdf_with_timestamp(
     reason?=options.reason,
     location?=options.location,
     contact?=options.contact,
-    signing_time?=options.signing_time,
+    signing_time~,
     appearance?=options.appearance,
     pdf_password?=options.pdf_password,
     page_index?=options.page,
@@ -352,7 +371,7 @@ pub fn sign_pdf_with_timestamp(
   let signed_attrs = @cms.build_signed_attrs(
     @oids.id_data,
     digest,
-    options.signing_time,
+    Some(signing_time),
     certificate,
     effective_hash,
   )

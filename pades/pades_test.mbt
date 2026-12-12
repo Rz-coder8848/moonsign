@@ -684,3 +684,31 @@ test "sign and append on a rich multi-page PDF" {
     content="true",
   )
 }
+
+///|
+test "signing time is present even when options use the default" {
+  let cert = rsa_certificate()
+  let options : @pades.SignOptions = {
+    field_name: "Signature1",
+    contents_chars: 16384,
+    signing_time: None,
+    reason: None,
+    location: None,
+    contact: None,
+    appearance: None,
+    pdf_password: None,
+    page: None,
+    hash: @crypto.Hash::Sha256,
+  }
+  let signed = @pades.sign_pdf(base_pdf(), rsa_signing_key(), cert, [], options) catch {
+    e => abort(e.message())
+  }
+  let signatures = @pdf.signatures(signed) catch { _ => abort("signatures") }
+  let signed_data = @cms.parse_signed_data(signatures[0].contents) catch {
+    _ => abort("cms")
+  }
+  inspect(
+    @cms.signing_time(signed_data.signer_infos[0]) is Some(_),
+    content="true",
+  )
+}

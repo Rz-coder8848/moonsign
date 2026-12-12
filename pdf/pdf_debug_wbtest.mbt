@@ -23,7 +23,7 @@ test "prepared document exposes a signature field" {
     }
     None => "<not-dict>"
   }
-  inspect(keys, content="AcroForm,Pages,Type,")
+  inspect(keys, content="AcroForm,Type,Pages,Extensions,")
   let cat_type = match catalog.lookup_immediate(name("Type")) {
     Some(@pdfsyntax.PdfObject::PdfNameObject(value)) => text_of_name(value)
     _ => "<none>"

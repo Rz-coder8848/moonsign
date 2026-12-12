@@ -447,6 +447,8 @@ pub fn prepare(
       None => raise PdfSignError::WrongPassword
     }
   }
+  let had_signature = has_signature_marker(pdf)
+  ensure_pdf_extensions(doc)
   let pages = doc.page_reference_numbers() catch {
     e => raise PdfSignError::PdfFailure(@pdfcore.pdf_error_summary(e))
   }
@@ -642,12 +644,17 @@ pub fn prepare(
       _ => None
     }
   }
-  match written {
+  let output = match written {
     Some(bytes) => bytes
     None =>
       @pdflite.pdf_write_document(doc) catch {
         e => raise PdfSignError::PdfFailure(@pdfcore.pdf_error_summary(e))
       }
+  }
+  if had_signature {
+    output
+  } else {
+    upgrade_pdf_header(output)
   }
 }
 
@@ -846,6 +853,46 @@ pub fn PdfSignError::message(self : PdfSignError) -> String {
       "signature placeholder too small: \{capacity} hex chars available, \{needed} needed"
     OffsetTooLarge(value) => "byte offset too large: \{value}"
   }
+}
+
+///|
+fn ensure_pdf_extensions(doc : @pdflite.PdfDocument) -> Unit raise PdfSignError {
+  let catalog = doc.catalog() catch {
+    e => raise PdfSignError::PdfFailure(@pdfcore.pdf_error_summary(e))
+  }
+  let extensions = match catalog.lookup_immediate(name("Extensions")) {
+    Some(value) => resolve(doc, value)
+    None => dict([])
+  }
+  let esic = dict([
+    (name("BaseVersion"), name_object("1.7")),
+    (name("ExtensionLevel"), int_object(1)),
+  ])
+  let with_esic = set_entry(extensions, name("ESIC"), esic)
+  let updated = set_entry(catalog, name("Extensions"), with_esic)
+  doc.add_object_given_number(doc.root(), updated)
+}
+
+///|
+fn upgrade_pdf_header(pdf : Bytes) -> Bytes {
+  if pdf.length() < 8 {
+    return pdf
+  }
+  if pdf[0] != b'%' ||
+    pdf[1] != b'P' ||
+    pdf[2] != b'D' ||
+    pdf[3] != b'F' ||
+    pdf[4] != b'-' {
+    return pdf
+  }
+  let out = Array::make(pdf.length(), b'\x00')
+  for i in 0..<pdf.length() {
+    out[i] = pdf[i]
+  }
+  out[5] = b'1'
+  out[6] = b'.'
+  out[7] = b'7'
+  Bytes::from_array(out)
 }
 
 ///|

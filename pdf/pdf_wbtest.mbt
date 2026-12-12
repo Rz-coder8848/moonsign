@@ -178,11 +178,18 @@ test "the first signature is appended without rewriting the original" {
     e => fail(e.message())
   }
   inspect(prepared.length() > bytes.length(), content="true")
+  // The header version is upgraded to 1.7; every other original byte is kept.
   let mut same = true
   for i in 0..<bytes.length() {
+    if i >= 5 && i <= 7 {
+      continue
+    }
     if prepared[i] != bytes[i] {
       same = false
     }
   }
   inspect(same, content="true")
+  inspect(text_of_bytes(prepared).contains("/ESIC"), content="true")
+  inspect(text_of_bytes(prepared).contains("/BaseVersion"), content="true")
+  inspect(text_of_bytes(prepared).has_prefix("%PDF-1.7"), content="true")
 }
