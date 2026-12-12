@@ -23,6 +23,7 @@
 | 线性化 PDF | ✅ 重写后正常 |
 | 多页 PDF | ✅ 默认签第 1 页，`--page <n>` 可选择页码 |
 | 可见签名外观 | ✅ `--visible`（Form XObject + Helvetica） |
+| PAdES B-B 基线 | ✅ PDF 1.7 头、ESIC 扩展、`/M`、CMS signingTime |
 | DSS / B-LT 材料 | ✅ `dss` 命令嵌入证书、CRL、OCSP（增量更新） |
 
 ## 证书链
